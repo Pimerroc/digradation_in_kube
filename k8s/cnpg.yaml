@@ -1,0 +1,34 @@
+apiVersion: postgresql.cnpg.io/v1
+kind: Cluster
+metadata:
+    name: db
+    # namespace: digradation
+spec:
+    instances: 1
+    imageName: ghcr.io/cloudnative-pg/postgresql:18.4-minimal-trixie
+    bootstrap:
+        initdb:
+            database: digradation
+            owner: digradation
+            postInitApplicationSQL:
+                - CREATE DATABASE taskiq_dashboard
+    storage:
+        size: 3Gi
+        # storageClass: cloudru-ssd
+    resources:
+        requests:
+            cpu: 100m
+            memory: 256Mi
+        limits:
+            cpu: 500m
+            memory: 512Mi
+    postgresql:
+        extensions:
+            - name: pgvector
+              image:
+                reference: pimerroc/digradation-pgvector:0.8.1-18-trixie
+        parameters:
+            shared_buffers: 128MB
+            max_connections: '50'
+        pg_hba:
+            - hostnossl all all all reject
