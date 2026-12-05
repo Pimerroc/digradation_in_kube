@@ -5,6 +5,11 @@ metadata:
     # namespace: digradation
 spec:
     replicas: 1
+    strategy:
+        type: RollingUpdate
+        rollingUpdate:
+            maxSurge: 0
+            maxUnavailable: 1
     selector:
         matchLabels:
             app: backend
@@ -23,6 +28,12 @@ spec:
                   env:
                     - name: POSTGRES_HOST
                       value: db-rw
+                  startupProbe:
+                    tcpSocket:
+                        port: 3000
+                    periodSeconds: 5
+                    timeoutSeconds: 3
+                    failureThreshold: 30
                   readinessProbe:
                     tcpSocket:
                         port: 3000
@@ -62,6 +73,11 @@ metadata:
     # namespace: digradation
 spec:
     replicas: 1
+    strategy:
+        type: RollingUpdate
+        rollingUpdate:
+            maxSurge: 0
+            maxUnavailable: 1
     selector:
         matchLabels:
             app: scheduler
@@ -104,6 +120,11 @@ metadata:
     # namespace: digradation
 spec:
     replicas: 2
+    strategy:
+        type: RollingUpdate
+        rollingUpdate:
+            maxSurge: 0
+            maxUnavailable: 1
     selector:
         matchLabels:
             app: worker-default
@@ -148,6 +169,11 @@ metadata:
     # namespace: digradation
 spec:
     replicas: 2
+    strategy:
+        type: RollingUpdate
+        rollingUpdate:
+            maxSurge: 0
+            maxUnavailable: 1
     selector:
         matchLabels:
             app: worker-network

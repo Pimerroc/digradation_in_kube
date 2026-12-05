@@ -6,6 +6,11 @@ metadata:
 spec:
     serviceName: digradation-rabbit-service
     replicas: 1
+    strategy:
+        type: RollingUpdate
+        rollingUpdate:
+            maxSurge: 0
+            maxUnavailable: 1
     selector:
         matchLabels:
             app: rabbitmq
@@ -14,6 +19,7 @@ spec:
             labels:
                 app: rabbitmq
         spec:
+
             containers:
                 - name: rabbit
                   image: rabbitmq:4-management-alpine
