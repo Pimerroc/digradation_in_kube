@@ -1,0 +1,186 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+    name: backend
+    # namespace: digradation
+spec:
+    replicas: 1
+    selector:
+        matchLabels:
+            app: backend
+    template:
+        metadata:
+            labels:
+                app: backend
+        spec:
+            containers:
+                - name: backend
+                  image: pimerroc/digradation-backend:latest
+                  imagePullPolicy: IfNotPresent
+                  envFrom:
+                    - secretRef:
+                        name: di-env
+                  env:
+                    - name: POSTGRES_HOST
+                      value: db-rw
+                  readinessProbe:
+                    tcpSocket:
+                        port: 3000
+                    periodSeconds: 5
+                    timeoutSeconds: 3
+                  livenessProbe:
+                    tcpSocket:
+                        port: 3000
+                    periodSeconds: 10
+                    timeoutSeconds: 5
+                    failureThreshold: 3
+                  resources:
+                    requests:
+                        cpu: 50m
+                        memory: 128Mi
+                    limits:
+                        cpu: 300m
+                        memory: 384Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+    name: backend
+    # namespace: digradation
+spec:
+    selector:
+        app: backend
+    ports:
+        - name: backend
+          port: 3000
+          targetPort: 3000
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+    name: scheduler
+    # namespace: digradation
+spec:
+    replicas: 1
+    selector:
+        matchLabels:
+            app: scheduler
+    template:
+        metadata:
+            labels:
+                app: scheduler
+        spec:
+            containers:
+                - name: scheduler
+                  image: pimerroc/digradation-backend:latest
+                  imagePullPolicy: IfNotPresent
+                  command:
+                    - poetry
+                    - run
+                    - taskiq
+                    - scheduler
+                    - app.tasks.conf.scheduler:scheduler
+                    - -fsd
+                    - -tp
+                    - app/tasks/*.py
+                  envFrom:
+                    - secretRef:
+                        name: di-env
+                  env:
+                    - name: POSTGRES_HOST
+                      value: db-rw
+                  resources:
+                    requests:
+                        cpu: 50m
+                        memory: 64Mi
+                    limits:
+                        cpu: 200m
+                        memory: 256Mi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+    name: worker-default
+    # namespace: digradation
+spec:
+    replicas: 2
+    selector:
+        matchLabels:
+            app: worker-default
+    template:
+        metadata:
+            labels:
+                app: worker-default
+        spec:
+            containers:
+                - name: worker-default
+                  image: pimerroc/digradation-backend:latest
+                  imagePullPolicy: IfNotPresent
+                  command:
+                    - poetry
+                    - run
+                    - taskiq
+                    - worker
+                    - -w
+                    - "2"
+                    - app.tasks.conf.workers:default_worker
+                    - -fsd
+                    - -tp
+                    - app/tasks/*.py
+                  envFrom:
+                    - secretRef:
+                        name: di-env
+                  env:
+                    - name: POSTGRES_HOST
+                      value: db-rw
+                  resources:
+                    requests:
+                        cpu: 100m
+                        memory: 128Mi
+                    limits:
+                        cpu: 200m
+                        memory: 512Mi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+    name: worker-network
+    # namespace: digradation
+spec:
+    replicas: 2
+    selector:
+        matchLabels:
+            app: worker-network
+    template:
+        metadata:
+            labels:
+                app: worker-network
+        spec:
+            containers:
+                - name: worker-network
+                  image: pimerroc/digradation-backend:latest
+                  imagePullPolicy: IfNotPresent
+                  command:
+                    - poetry
+                    - run
+                    - taskiq
+                    - worker
+                    - -w
+                    - "2"
+                    - app.tasks.conf.workers:network_worker
+                    - -fsd
+                    - -tp
+                    - app/tasks/*.py
+                  envFrom:
+                    - secretRef:
+                        name: di-env
+                  env:
+                    - name: POSTGRES_HOST
+                      value: db-rw
+                  resources:
+                    requests:
+                        cpu: 100m
+                        memory: 128Mi
+                    limits:
+                        cpu: 200m
+                        memory: 512Mi

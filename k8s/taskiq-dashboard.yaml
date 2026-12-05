@@ -1,0 +1,72 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+    name: taskiq-dashboard
+    # namespace: digradation
+spec:
+    replicas: 1
+    selector:
+        matchLabels:
+            app: taskiq-dashboard
+    template:
+        metadata:
+            labels:
+                app: taskiq-dashboard
+        spec:
+            containers:
+                - name: taskiq-dashboard
+                  image: ghcr.io/danfimov/taskiq-dashboard:v0.4.4
+                  imagePullPolicy: IfNotPresent
+                  env:
+                    - name: TASKIQ_DASHBOARD__STORAGE_TYPE
+                      value: postgres
+                    - name: TASKIQ_DASHBOARD__POSTGRES__HOST
+                      value: db-rw
+                    - name: TASKIQ_DASHBOARD__POSTGRES__DATABASE
+                      value: taskiq_dashboard
+                    - name: TASKIQ_DASHBOARD__POSTGRES__USER
+                      valueFrom:
+                        secretKeyRef:
+                            name: di-env
+                            key: POSTGRES_USER
+                    - name: TASKIQ_DASHBOARD__POSTGRES__PASSWORD
+                      valueFrom:
+                        secretKeyRef:
+                            name: di-env
+                            key: POSTGRES_PASSWORD
+                    - name: TASKIQ_DASHBOARD__API__TOKEN
+                      valueFrom:
+                        secretKeyRef:
+                            name: di-env
+                            key: TASKIQ_API_TOKEN
+                  livenessProbe:
+                    tcpSocket:
+                        port: 8000
+                    periodSeconds: 10
+                    timeoutSeconds: 5
+                    failureThreshold: 3
+                  readinessProbe:
+                    tcpSocket:
+                        port: 8000
+                    periodSeconds: 5
+                    timeoutSeconds: 5
+                  resources:
+                    requests:
+                        cpu: 50m
+                        memory: 64Mi
+                    limits:
+                        cpu: 200m
+                        memory: 256Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+    name: taskiq-dashboard
+    # namespace: digradation
+spec:
+    selector:
+        app: taskiq-dashboard
+    ports:
+        - name: dashboard
+          port: 8000
+          targetPort: 8000

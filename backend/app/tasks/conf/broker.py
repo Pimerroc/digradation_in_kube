@@ -24,7 +24,7 @@ broker = (
     .with_result_backend(result_backend)
     .with_middlewares(
         DashboardMiddleware(
-            url="http://taskiq_dashboard:8000",
+            url="http://taskiq-dashboard:8000",
             api_token=os.environ["TASKIQ_API_TOKEN"],
         ),
         ProviderMiddleware(),

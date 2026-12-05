@@ -1,0 +1,28 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+    name: backend-migration
+    # namespace: digradation
+spec:
+    backoffLimit: 3
+    template:
+        spec:
+            restartPolicy: OnFailure
+            containers:
+                - name: backend-migration
+                  image: pimerroc/digradation-backend:latest
+                  imagePullPolicy: IfNotPresent
+                  command: ["poetry", "run", "alembic", "upgrade", "head"]
+                  envFrom:
+                    - secretRef:
+                        name: di-env
+                  env:
+                    - name: POSTGRES_HOST
+                      value: db-rw
+                  resources:
+                    requests:
+                        cpu: 50m
+                        memory: 128Mi
+                    limits:
+                        cpu: 500m
+                        memory: 512Mi

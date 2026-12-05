@@ -35,6 +35,13 @@ spec:
                       readOnly: true
                     - name: garage-meta
                       mountPath: "/var/lib/garage/meta"
+                  resources:
+                    requests:
+                        cpu: 50m
+                        memory: 128Mi
+                    limits:
+                        cpu: 150m
+                        memory: 256Mi
             volumes:
                 - name: garage-conf
                   configMap:

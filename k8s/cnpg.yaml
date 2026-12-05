@@ -10,8 +10,10 @@ spec:
         initdb:
             database: digradation
             owner: digradation
+            secret:
+                name: di-db-credentials
             postInitApplicationSQL:
-                - CREATE DATABASE taskiq_dashboard
+                - CREATE DATABASE taskiq_dashboard OWNER digradation
     storage:
         size: 3Gi
         # storageClass: cloudru-ssd
@@ -31,4 +33,4 @@ spec:
             shared_buffers: 128MB
             max_connections: '50'
         pg_hba:
-            - hostnossl all all all reject
+            - hostnossl all all all scram-sha-256

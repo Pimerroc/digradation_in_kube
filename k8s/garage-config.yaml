@@ -81,6 +81,13 @@ spec:
                     - name: rules
                       mountPath: /rules
                       readOnly: true
+                  resources:
+                    requests:
+                        cpu: 50m
+                        memory: 128Mi
+                    limits:
+                        cpu: 150m
+                        memory: 256Mi
             volumes:
                 - name: rules
                   configMap:

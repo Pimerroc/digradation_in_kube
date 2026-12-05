@@ -26,3 +26,9 @@ kubectl apply -f k8s/garage-bootstrap.yaml
 kubectl wait jobs/garage-bootstrap --for=condition=complete --timeout=60s
 kubectl apply -f k8s/garage-config.yaml
 ```
+## Добавить креды для cnpg, а после запустить его. 
+```bash
+source .env
+kubectl create secret generic di-db-credentials --from-literal=username="$POSTGRES_USER" --from-literal=password="$POSTGRES_PASSWORD" --type=kubernetes.io/basic-auth
+kubectl apply -f k8s/cnpg.yaml
+```
