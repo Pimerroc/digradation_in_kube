@@ -4,7 +4,7 @@ metadata:
     name: digradation-rabbit
     # namespace: digradation
 spec:
-    serviceName: digradation-rabbit-service
+    serviceName: rabbitmq-headless
     replicas: 1
     strategy:
         type: RollingUpdate

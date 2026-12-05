@@ -51,7 +51,7 @@ spec:
                         memory: 128Mi
                     limits:
                         cpu: 300m
-                        memory: 384Mi
+                        memory: 512Mi
 ---
 apiVersion: v1
 kind: Service
@@ -107,11 +107,11 @@ spec:
                       value: db-rw
                   resources:
                     requests:
-                        cpu: 50m
-                        memory: 64Mi
+                        cpu: 100m
+                        memory: 192Mi
                     limits:
                         cpu: 200m
-                        memory: 256Mi
+                        memory: 320Mi
 ---
 apiVersion: apps/v1
 kind: Deployment
@@ -160,7 +160,7 @@ spec:
                         memory: 128Mi
                     limits:
                         cpu: 200m
-                        memory: 512Mi
+                        memory: 640Mi
 ---
 apiVersion: apps/v1
 kind: Deployment
@@ -209,4 +209,4 @@ spec:
                         memory: 128Mi
                     limits:
                         cpu: 200m
-                        memory: 512Mi
+                        memory: 640Mi

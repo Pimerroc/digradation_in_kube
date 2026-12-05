@@ -5,11 +5,6 @@ metadata:
     # namespace: digradation
 spec:
     instances: 1
-    strategy:
-        type: RollingUpdate
-        rollingUpdate:
-            maxSurge: 0
-            maxUnavailable: 1
     imageName: ghcr.io/cloudnative-pg/postgresql:18.4-minimal-trixie
     bootstrap:
         initdb:
@@ -19,6 +14,7 @@ spec:
                 name: di-db-credentials
             postInitApplicationSQL:
                 - CREATE DATABASE taskiq_dashboard OWNER digradation
+                - CREATE EXTENSION IF NOT EXISTS vector
     storage:
         size: 3Gi
         # storageClass: cloudru-ssd
